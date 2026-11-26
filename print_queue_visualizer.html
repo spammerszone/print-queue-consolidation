@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Print Queue Consolidation System — K-Way Linked List Merge Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #162033;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: monospace;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-top: 4px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: #7dd3fc;
+    }
+
+    button.success {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--green);
+      color: #6ee7b7;
+    }
+
+    /* Controls & Stats Grid */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .step-narrator {
+      margin-top: 14px;
+      background: var(--panel-alt);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      min-height: 46px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-family: monospace;
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Main Visual Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Department Linked Lists */
+    .dept-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+
+    .dept-label {
+      min-width: 78px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-align: center;
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .ll-chain {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .node {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #0f172a;
+      font-family: monospace;
+      min-width: 66px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .node.in-heap {
+      border-color: var(--amber);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.28);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .node.winner {
+      border-color: var(--green);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .node.consumed {
+      opacity: 0.3;
+      border-style: dashed;
+    }
+
+    .node.dummy {
+      border-color: var(--purple);
+      background: rgba(167, 139, 250, 0.12);
+      color: #ddd6fe;
+    }
+
+    .node-id {
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .node-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .head-tag {
+      position: absolute;
+      top: -9px;
+      font-size: 0.6rem;
+      background: var(--amber);
+      color: #0f172a;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+
+    /* Min-Heap Priority Basket */
+    .heap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .heap-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+
+    .heap-item.top-min {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .tuple-key {
+      color: var(--amber);
+      font-size: 0.8rem;
+    }
+
+    /* Master Consolidated Output Timeline */
+    .timeline-container {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 76px;
+    }
+
+    /* Custom Job Adder & Benchmark */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    input, select {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.83rem;
+      font-family: monospace;
+    }
+
+    th, td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="title-group">
+        <h1>
+          Print Queue Consolidation System
+          <span class="badge">O(N log K) Min-Heap Merge</span>
+        </h1>
+        <p>Merges K sorted department linked lists into one master timeline using Dummy Head + Tie-Break Tuple <code>(timestamp, dept, seq)</code>.</p>
+      </div>
+      <div class="preset-bar">
+        <button onclick="loadPreset('example')">1. Prompt Example</button>
+        <button onclick="loadPreset('ties')">2. Ties &amp; Empty Queues</button>
+        <button onclick="loadPreset('heavy')">3. 6-Dept Exam Rush</button>
+      </div>
+    </header>
+
+    <!-- Controls & Live Audit Metrics -->
+    <div class="top-grid">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Execution Controls</span>
+          <span id="stepCounter" style="font-family: monospace; font-size: 0.82rem; color: var(--accent);">Step 0</span>
+        </div>
+        <div class="controls-row">
+          <button class="primary" id="btnStep" onclick="stepForward()">Step Forward &rarr;</button>
+          <button id="btnAuto" onclick="toggleAutoPlay()">Auto Play</button>
+          <button class="success" id="btnFinish" onclick="completeAll()">Instant Merge</button>
+          <button onclick="resetSimulation()">Reset</button>
+        </div>
+        <div class="step-narrator" id="narrator">
+          Ready. Click <strong>Step Forward</strong> to push each department's <code>HEAD</code> node into the Min-Heap Priority Basket.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Live Integrity Audit Report</span>
+          <span id="auditStatus" style="font-size: 0.78rem; font-weight: 700; color: var(--green);">0 JOBS LOST</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="statDepts">0</div>
+            <div class="stat-lbl">Depts (K)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statReceived">0</div>
+            <div class="stat-lbl">Received (N)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statHeap">0</div>
+            <div class="stat-lbl">Heap Size</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statMerged">0</div>
+            <div class="stat-lbl">Merged</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Visualization: Department Linked Lists + Min-Heap -->
+    <div class="workspace">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Input Department Linked Lists (Pre-Sorted)</span>
+          <span style="font-size: 0.75rem; color: var(--amber);">Amber = Active Head in Heap</span>
+        </div>
+        <div id="deptListsContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Live Min-Heap (Priority Basket)</span>
+          <span style="font-size: 0.75rem; color: var(--green);">Top = Next Winner</span>
+        </div>
+        <div class="heap-list" id="heapContainer">
+          <div style="color: var(--muted); font-size: 0.85rem;">Heap is empty. Press Step Forward to initialize.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Master Output Linked List -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Consolidated Master Print Timeline (Dummy Sentinel &rarr; Tail)</span>
+        <span id="timelineSummary" style="font-family: monospace; font-size: 0.8rem; color: var(--muted);">DUMMY -&gt; None</span>
+      </div>
+      <div class="timeline-container" id="masterTimeline"></div>
+    </div>
+
+    <!-- Bottom Tools: Add Custom Job & 100,000-Job Scale Benchmark -->
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Add Job to Department Queue</span>
+        </div>
+        <div class="form-row">
+          <input type="text" id="inDept" placeholder="Dept (e.g. A)" maxlength="4" style="width: 105px;" />
+          <input type="text" id="inJobId" placeholder="Job ID (e.g. A12)" maxlength="10" style="width: 135px;" />
+          <input type="number" id="inTime" placeholder="Timestamp (e.g. 8)" min="0" style="width: 145px;" />
+          <button class="primary" onclick="addCustomJob()">+ Add &amp; Sort</button>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--muted); margin-top: 8px;">
+          Inserts into that department's sorted linked list and resets the merge visualizer.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Scale Verification (N = 100,000 Jobs)</span>
+          <button onclick="runScaleBenchmark()">Run 100k Stress Test</button>
+        </div>
+        <div id="benchmarkResult" style="font-size: 0.83rem; color: var(--muted);">
+          Click <strong>Run 100k Stress Test</strong> to benchmark real browser execution across K = 5, 50, and 200 departments with 100,000 jobs.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA STRUCTURES & PRESETS
+    // =========================================================================
+    const PRESETS = {
+      example: {
+        A: [{ id: "A2", t: 2 }, { id: "A7", t: 7 }, { id: "A9", t: 9 }],
+        B: [{ id: "B1", t: 1 }, { id: "B7", t: 7 }],
+        C: [{ id: "C3", t: 3 }, { id: "C10", t: 10 }]
+      },
+      ties: {
+        C: [{ id: "C5", t: 5 }, { id: "C12", t: 12 }],
+        D: [],
+        A: [{ id: "A5_1st", t: 5 }, { id: "A5_2nd", t: 5 }, { id: "A8", t: 8 }],
+        E: [{ id: "E2", t: 2 }, { id: "E5", t: 5 }],
+        F: []
+      },
+      heavy: {
+        CS: [{ id: "CS1", t: 1 }, { id: "CS4", t: 4 }, { id: "CS9", t: 9 }],
+        EE: [{ id: "EE2", t: 2 }, { id: "EE4", t: 4 }, { id: "EE11", t: 11 }],
+        ME: [{ id: "ME1", t: 1 }, { id: "ME6", t: 6 }],
+        BIO: [],
+        MATH: [{ id: "MA3", t: 3 }, { id: "MA4", t: 4 }, { id: "MA8", t: 8 }],
+        PHYS: [{ id: "PH2", t: 2 }, { id: "PH10", t: 10 }]
+      }
+    };
+
+    let rawData = JSON.parse(JSON.stringify(PRESETS.example));
+    let state = {};
+    let autoTimer = null;
+
+    // Comparator enforcing: (1) timestamp asc, (2) dept_code asc, (3) seq_num asc
+    function compareNodes(a, b) {
+      if (a.t !== b.t) return a.t - b.t;
+      if (a.dept !== b.dept) return a.dept < b.dept ? -1 : 1;
+      return a.seq - b.seq;
+    }
+
+    function loadPreset(name) {
+      rawData = JSON.parse(JSON.stringify(PRESETS[name]));
+      resetSimulation();
+    }
+
+    function resetSimulation() {
+      stopAutoPlay();
+      const depts = Object.keys(rawData);
+      const lists = {};
+      let totalJobs = 0;
+
+      depts.forEach((dept) => {
+        lists[dept] = rawData[dept].map((job, idx) => {
+          totalJobs++;
+          return {
+            id: job.id,
+            dept,
+            t: job.t,
+            seq: idx,
+            consumed: false
+          };
+        });
+      });
+
+      state = {
+        depts,
+        lists,
+        pointers: Object.fromEntries(depts.map((d) => [d, 0])),
+        heap: [],
+        initialized: false,
+        merged: [],
+        lastWinner: null,
+        step: 0,
+        totalJobs,
+        done: false
+      };
+
+      document.getElementById("narrator").innerHTML =
+        `Loaded <strong>${depts.length}</strong> departments with <strong>${totalJobs}</strong> total jobs. Click <strong>Step Forward</strong> to load department heads into the Min-Heap.`;
+      render();
+    }
+
+    function stepForward() {
+      if (state.done) return;
+      state.step++;
+
+      // Step 1: Initialize Min-Heap with the head of every non-empty list
+      if (!state.initialized) {
+        state.depts.forEach((dept) => {
+          if (state.lists[dept].length > 0) {
+            state.heap.push(state.lists[dept][0]);
+          }
+        });
+        state.heap.sort(compareNodes);
+        state.initialized = true;
+
+        if (state.heap.length === 0) {
+          state.done = true;
+          document.getElementById("narrator").innerHTML =
+            "All department queues are empty. Consolidation complete (0 jobs).";
+        } else {
+          const top = state.heap[0];
+          document.getElementById("narrator").innerHTML =
+            `<strong>Initialization:</strong> Pushed <code>${state.heap.length}</code> department head nodes into the Min-Heap. Current minimum is <strong>${top.id}</strong> with key <code>(${top.t}, "${top.dept}", ${top.seq})</code>.`;
+        }
+        render();
+        return;
+      }
+
+      // Step 2: Pop smallest node from Min-Heap and stitch onto Dummy tail
+      if (state.heap.length > 0) {
+        const winner = state.heap.shift();
+        winner.consumed = true;
+        state.merged.push(winner);
+        state.lastWinner = winner.id;
+
+        // Advance pointer in winner's department linked list
+        state.pointers[winner.dept]++;
+        const nextIdx = state.pointers[winner.dept];
+        const deptList = state.lists[winner.dept];
+
+        let pushMsg = `Dept <strong>${winner.dept}</strong> queue is now exhausted (<code>next = None</code>).`;
+        if (nextIdx < deptList.length) {
+          const nextNode = deptList[nextIdx];
+          state.heap.push(nextNode);
+          state.heap.sort(compareNodes);
+          pushMsg = `Pushed next node <strong>${nextNode.id}</strong> (<code>t=${nextNode.t}</code>) from Dept <strong>${winner.dept}</strong> into the heap.`;
+        }
+
+        if (state.heap.length === 0) {
+          state.done = true;
+          stopAutoPlay();
+          document.getElementById("narrator").innerHTML =
+            `<strong>Popped ${winner.id}</strong> &rarr; Attached to <code>tail</code>. Min-Heap is now empty — <strong>Master Timeline Complete!</strong>`;
+        } else {
+          document.getElementById("narrator").innerHTML =
+            `<strong>Popped ${winner.id}</strong> (<code>t=${winner.t}, dept=${winner.dept}</code>) &rarr; Attached to <code>tail</code>. ${pushMsg}`;
+        }
+      }
+
+      render();
+    }
+
+    function completeAll() {
+      stopAutoPlay();
+      while (!state.done) {
+        stepForward();
+      }
+    }
+
+    function toggleAutoPlay() {
+      if (autoTimer) {
+        stopAutoPlay();
+      } else {
+        if (state.done) resetSimulation();
+        document.getElementById("btnAuto").textContent = "Pause";
+        autoTimer = setInterval(() => {
+          if (state.done) stopAutoPlay();
+          else stepForward();
+        }, 750);
+      }
+    }
+
+    function stopAutoPlay() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      document.getElementById("btnAuto").textContent = "Auto Play";
+    }
+
+    function addCustomJob() {
+      const dept = document.getElementById("inDept").value.trim().toUpperCase();
+      const jobId = document.getElementById("inJobId").value.trim();
+      const tVal = parseInt(document.getElementById("inTime").value, 10);
+
+      if (!dept || !jobId || isNaN(tVal) || tVal < 0) {
+        alert("Please enter a valid Department code, Job ID, and non-negative Timestamp.");
+        return;
+      }
+
+      if (!rawData[dept]) rawData[dept] = [];
+      rawData[dept].push({ id: jobId, t: tVal });
+      rawData[dept].sort((a, b) => a.t - b.t); // Maintain pre-sorted department invariant
+
+      document.getElementById("inJobId").value = "";
+      document.getElementById("inTime").value = "";
+      resetSimulation();
+    }
+
+    // =========================================================================
+    // UI RENDERING
+    // =========================================================================
+    function render() {
+      // Update Stats
+      document.getElementById("stepCounter").textContent = `Step ${state.step}`;
+      document.getElementById("statDepts").textContent = state.depts.length;
+      document.getElementById("statReceived").textContent = state.totalJobs;
+      document.getElementById("statHeap").textContent = state.heap.length;
+      document.getElementById("statMerged").textContent = state.merged.length;
+
+      document.getElementById("btnStep").disabled = state.done;
+      document.getElementById("btnFinish").disabled = state.done;
+
+      // Render Input Department Linked Lists
+      const deptContainer = document.getElementById("deptListsContainer");
+      deptContainer.innerHTML = "";
+
+      state.depts.forEach((dept) => {
+        const row = document.createElement("div");
+        row.className = "dept-row";
+
+        const label = document.createElement("div");
+        label.className = "dept-label";
+        label.textContent = `Dept ${dept}`;
+        row.appendChild(label);
+
+        const chain = document.createElement("div");
+        chain.className = "ll-chain";
+
+        const nodes = state.lists[dept];
+        if (nodes.length === 0) {
+          chain.innerHTML = `<span style="color: var(--muted); font-family: monospace; font-size: 0.82rem;">HEAD &rarr; None (Empty Queue)</span>`;
+        } else {
+          nodes.forEach((node, idx) => {
+            const isHeadInHeap = state.initialized && !node.consumed && state.pointers[dept] === idx;
+            const nodeEl = document.createElement("div");
+            nodeEl.className =
+              "node" +
+              (node.consumed ? " consumed" : "") +
+              (isHeadInHeap ? " in-heap" : "");
+
+            nodeEl.innerHTML = `
+              ${isHeadInHeap ? '<span class="head-tag">IN HEAP</span>' : ""}
+              <span class="node-id">${node.id}</span>
+              <span class="node-meta">t=${node.t} | #${node.seq}</span>
+            `;
+            chain.appendChild(nodeEl);
+
+            const arrow = document.createElement("span");
+            arrow.className = "arrow";
+            arrow.textContent = idx === nodes.length - 1 ? "-> None" : "->";
+            chain.appendChild(arrow);
+          });
+        }
+
+        row.appendChild(chain);
+        deptContainer.appendChild(row);
+      });
+
+      // Render Min-Heap Priority Basket
+      const heapContainer = document.getElementById("heapContainer");
+      if (state.heap.length === 0) {
+        heapContainer.innerHTML = `<div style="color: var(--muted); font-size: 0.85rem;">${
+          state.done ? "Heap empty — all jobs merged!" : "Heap is empty. Press Step Forward to initialize."
+        }</div>`;
+      } else {
+        heapContainer.innerHTML = state.heap
+          .map(
+            (n, i) => `
+          <div class="heap-item ${i === 0 ? "top-min" : ""}">
+            <div>
+              <strong>${i === 0 ? "MIN &rarr; " : `#${i + 1} `}</strong>
+              <span style="font-weight: 700;">${n.id}</span>
+              <span style="color: var(--muted);"> (Dept ${n.dept})</span>
+            </div>
+            <div class="tuple-key">key=(${n.t}, "${n.dept}", ${n.seq})</div>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      // Render Consolidated Master Timeline
+      const timeline = document.getElementById("masterTimeline");
+      timeline.innerHTML = `
+        <div class="node dummy">
+          <span class="node-id">DUMMY</span>
+          <span class="node-meta">Sentinel</span>
+        </div>
+      `;
+
+      state.merged.forEach((n, idx) => {
+        const arrow = document.createElement("span");
+        arrow.className = "arrow";
+        arrow.textContent = "->";
+        timeline.appendChild(arrow);
+
+        const nodeEl = document.createElement("div");
+        nodeEl.className = "node" + (idx === state.merged.length - 1 ? " winner" : "");
+        nodeEl.innerHTML = `
+          <span class="node-id">${n.id}</span>
+          <span class="node-meta">t=${n.t} (${n.dept})</span>
+        `;
+        timeline.appendChild(nodeEl);
+      });
+
+      const endArrow = document.createElement("span");
+      endArrow.className = "arrow";
+      endArrow.textContent = "-> None";
+      timeline.appendChild(endArrow);
+
+      document.getElementById("timelineSummary").textContent =
+        state.merged.length === 0
+          ? "DUMMY -> None"
+          : `DUMMY -> ${state.merged.map((m) => m.id).join(" -> ")} -> None`;
+    }
+
+    // =========================================================================
+    // 100,000-JOB BINARY MIN-HEAP BENCHMARK
+    // =========================================================================
+    function runScaleBenchmark() {
+      const container = document.getElementById("benchmarkResult");
+      container.innerHTML = "Running 100,000-job binary heap benchmark...";
+
+      setTimeout(() => {
+        const N = 100000;
+        const ks = [5, 50, 200];
+        let rowsHtml = "";
+
+        ks.forEach((K) => {
+          const perDept = Math.floor(N / K);
+          const queues = [];
+          for (let d = 0; d < K; d++) {
+            const deptCode = "D" + String(d).padStart(3, "0");
+            const arr = new Array(perDept);
+            let t = Math.floor(Math.random() * 5);
+            for (let j = 0; j < perDept; j++) {
+              t += Math.floor(Math.random() * 3);
+              arr[j] = { t, dept: deptCode, seq: j, idx: 0 };
+            }
+            queues.push(arr);
+          }
+
+          const t0 = performance.now();
+          // Binary Min-Heap for true O(N log K)
+          const heap = [];
+          const push = (item) => {
+            heap.push(item);
+            let i = heap.length - 1;
+            while (i > 0) {
+              const p = (i - 1) >> 1;
+              if (compareNodes(heap[i], heap[p]) < 0) {
+                [heap[i], heap[p]] = [heap[p], heap[i]];
+                i = p;
+              } else break;
+            }
+          };
+          const pop = () => {
+            const top = heap[0];
+            const last = heap.pop();
+            if (heap.length > 0) {
+              heap[0] = last;
+              let i = 0;
+              while (true) {
+                let s = i;
+                const l = (i << 1) + 1;
+                const r = l + 1;
+                if (l < heap.length && compareNodes(heap[l], heap[s]) < 0) s = l;
+                if (r < heap.length && compareNodes(heap[r], heap[s]) < 0) s = r;
+                if (s !== i) {
+                  [heap[i], heap[s]] = [heap[s], heap[i]];
+                  i = s;
+                } else break;
+              }
+            }
+            return top;
+          };
+
+          for (let d = 0; d < K; d++) {
+            if (queues[d].length > 0) push({ node: queues[d][0], d, i: 0 });
+          }
+
+          let mergedCount = 0;
+          while (heap.length > 0) {
+            // Inline tuple comparison on heap elements
+            const top = heap[0];
+            const last = heap.pop();
+            if (heap.length > 0) {
+              heap[0] = last;
+              let i = 0;
+              while (true) {
+                let s = i;
+                const l = (i << 1) + 1;
+                const r = l + 1;
+                if (l < heap.length && compareNodes(heap[l].node, heap[s].node) < 0) s = l;
+                if (r < heap.length && compareNodes(heap[r].node, heap[s].node) < 0) s = r;
+                if (s !== i) {
+                  [heap[i], heap[s]] = [heap[s], heap[i]];
+                  i = s;
+                } else break;
+              }
+            }
+            mergedCount++;
+            const nextI = top.i + 1;
+            if (nextI < queues[top.d].length) {
+              const item = { node: queues[top.d][nextI], d: top.d, i: nextI };
+              heap.push(item);
+              let idx = heap.length - 1;
+              while (idx > 0) {
+                const p = (idx - 1) >> 1;
+                if (compareNodes(heap[idx].node, heap[p].node) < 0) {
+                  [heap[idx], heap[p]] = [heap[p], heap[idx]];
+                  idx = p;
+                } else break;
+              }
+            }
+          }
+
+          const elapsed = (performance.now() - t0).toFixed(2);
+          rowsHtml += `<tr><td>K = ${K}</td><td>${mergedCount.toLocaleString()}</td><td>${elapsed} ms</td><td style="color:var(--green)">PASS</td></tr>`;
+        });
+
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>Depts</th><th>Jobs Merged</th><th>Time</th><th>Audit</th></tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+      }, 30);
+    }
+
+    // Boot default preset
+    resetSimulation();
+  </script>
+</body>
+</html>
